@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#f6f5f4">
+<meta name="description" content="北京看病大全 - 北京三甲医院查询，基于复旦大学专科声誉排行榜，AI 智能导诊">
+<title>北京看病大全 — 身体不舒服？先查查挂啥科</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,200..700;1,6..72,200..700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================
+   北京看病大全 — Notion Inspired Design System
+   暖白底 + 暖近黑文字 + 单一蓝强调
+   字体：Newsreader (标题) + Inter (UI) + Noto Sans SC (中文)
+   ============================================ */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#ffffff;
+  --bg-soft:#f6f5f4;
+  --bg-warmer:#efece9;
+  --bg-dark:#31302e;
+  --text:rgba(0,0,0,0.95);
+  --text-muted:#615d59;
+  --text-faint:#a39e98;
+  --accent:#0075de;
+  --accent-hover:#005bab;
+  --accent-soft:#f2f9ff;
+  --danger:#dd2222;
+  --danger-soft:#ffe8e8;
+  --warning:#dd5b00;
+  --warning-soft:#fff2e6;
+  --success:#1aae39;
+  --success-soft:#e8f7ec;
+  --teal:#2a9d99;
+  --border:rgba(0,0,0,0.1);
+  --border-strong:rgba(0,0,0,0.16);
+  --shadow-sm:0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md:0 4px 16px rgba(0,0,0,0.06);
+  --shadow-lg:0 20px 60px rgba(0,0,0,0.08);
+  --radius-sm:6px;
+  --radius-md:10px;
+  --radius-lg:16px;
+  --radius-xl:24px;
+  --radius-full:9999px;
+  --ease:cubic-bezier(0.4,0,0.2,1);
+  // 吸顶：滚过 hero 后搜索框 sticky
+  const ss=document.querySelector(".search-section");
+  const hero=document.getElementById("hero");
+  if(hero && ss){const obs=new IntersectionObserver(es=>{es.forEach(e=>{ss.classList.toggle("pinned",!e.isIntersecting)})},{rootMargin:"-72px 0px 0px 0px"});obs.observe(hero);}
+
+}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  font-family:"Inter","Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+  background:var(--bg-soft);color:var(--text);
+  line-height:1.55;-webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;overflow-x:hidden;
+}
+.serif{font-family:"Newsreader","Noto Serif SC",Georgia,serif;font-optical-sizing:auto;font-variation-settings:"opsz" 32}
+.mono{font-family:"JetBrains Mono","SF Mono",Menlo,monospace}
+/* ===== Hero - 暖白清新 ==== */
+.hero{background:var(--bg-soft);padding:48px 24px 40px;position:relative}
+.hero-eyebrow{
+  font-family:"JetBrains Mono",monospace;
+  font-size:11px;font-weight:500;letter-spacing:0.15em;
+  text-transform:uppercase;color:var(--text-faint);
+  margin-bottom:20px;display:flex;align-items:center;gap:10px;
+}
+.hero-eyebrow::before{content:"";display:inline-block;width:16px;height:1px;background:var(--text-faint)}
+.hero-title{
+  font-family:"Newsreader","Noto Serif SC",Georgia,serif;
+  font-size:clamp(36px,10vw,56px);font-weight:400;
+  letter-spacing:-0.025em;line-height:1.05;color:var(--text);margin-bottom:16px;
+}
+.hero-title em{font-style:italic;font-weight:300;color:var(--accent)}
+.hero-sub{
+  font-size:16px;font-weight:400;line-height:1.5;
+  color:var(--text-muted);max-width:480px;margin-bottom:32px;
+}
+.hero-stats{display:flex;gap:24px;padding:20px 0;border-top:1px solid var(--border)}
+.hero-stat{flex:1}
+.hero-stat-num{
+  font-family:"Newsreader",serif;font-size:30px;font-weight:400;
+  letter-spacing:-0.02em;line-height:1;color:var(--text);margin-bottom:4px;
+}
+.hero-stat-num em{font-style:italic;color:var(--accent);font-weight:300}
+.hero-stat-label{font-size:11px;color:var(--text-faint);letter-spacing:0.05em}
+
+/* ===== 搜索框 ==== */
+.search-section{background:rgba(246,245,244,0.92);padding:0 24px 32px;position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.search-box{
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:var(--radius-md);padding:4px 4px 4px 16px;
+  display:flex;align-items:center;gap:10px;
+  box-shadow:var(--shadow-sm);
+  transition:all 0.2s var(--ease);
+}
+.search-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.search-icon{width:18px;height:18px;color:var(--text-faint);flex-shrink:0}
+.search-input{
+  flex:1;border:0;outline:0;background:0;
+  font-size:15px;color:var(--text);padding:12px 0;
+  font-family:inherit;min-width:0;
+}
+.search-input::placeholder{color:var(--text-faint)}
+.search-clear{color:var(--text-faint);font-size:18px;padding:6px 8px;cursor:pointer;display:none;user-select:none}
+.search-clear.show{display:block}
+.search-btn{
+  background:var(--accent);color:#fff;border:0;
+  padding:10px 18px;border-radius:var(--radius-sm);
+  font-size:13px;font-weight:500;cursor:pointer;flex-shrink:0;
+  font-family:inherit;transition:background 0.2s;
+}
+.search-btn:hover{background:var(--accent-hover)}
+.suggest{
+  background:#fff;border:1px solid var(--border);
+  border-radius:var(--radius-md);margin-top:8px;
+  box-shadow:var(--shadow-md);max-height:0;overflow:hidden;
+  transition:max-height 0.2s var(--ease);
+}
+.suggest.show{max-height:400px;overflow-y:auto}
+.suggest-item{
+  padding:12px 16px;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;cursor:pointer;
+  transition:background 0.15s;
+}
+.suggest-item:last-child{border-bottom:0}
+.suggest-item:hover{background:var(--bg-soft)}
+.suggest-name{font-size:14px;color:var(--text)}
+.suggest-name b{color:var(--accent);font-weight:600}
+.suggest-tag{
+  font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:500;
+  letter-spacing:0.05em;text-transform:uppercase;color:var(--text-faint);
+}
+/* ===== 主体 - 白底 ==== */
+.content{background:#fff;min-height:100vh;padding-bottom:120px}
+
+/* ===== 章节 ==== */
+.section{padding:40px 24px 0}
+.section-header{margin-bottom:24px}
+.section-eyebrow{
+  font-family:"JetBrains Mono",monospace;
+  font-size:11px;font-weight:500;letter-spacing:0.15em;
+  text-transform:uppercase;color:var(--text-faint);
+  margin-bottom:8px;display:flex;align-items:center;gap:8px;
+}
+.section-eyebrow::before{content:"";display:inline-block;width:12px;height:1px;background:var(--text-faint)}
+.section-title{
+  font-family:"Newsreader",serif;font-size:28px;font-weight:400;
+  letter-spacing:-0.02em;line-height:1.15;color:var(--text);margin-bottom:6px;
+}
+.section-sub{font-size:14px;color:var(--text-muted);line-height:1.5;margin-top:6px}
+
+/* ===== AI 卡片 - 暖深色块 ==== */
+.ai-card{
+  background:var(--bg-dark);color:#fff;border-radius:var(--radius-lg);
+  padding:28px;position:relative;overflow:hidden;cursor:pointer;
+  border:1px solid rgba(0,0,0,0.05);
+  transition:transform 0.3s var(--ease);
+}
+.ai-card:hover{transform:translateY(-2px)}
+.ai-card-label{
+  font-family:"JetBrains Mono",monospace;
+  font-size:10px;letter-spacing:0.15em;text-transform:uppercase;
+  color:rgba(255,255,255,0.5);margin-bottom:14px;
+}
+.ai-card-title{
+  font-family:"Newsreader",serif;font-size:26px;font-weight:400;
+  letter-spacing:-0.02em;line-height:1.15;margin-bottom:10px;
+}
+.ai-card-title em{font-style:italic;font-weight:300;color:#62aef0}
+.ai-card-desc{font-size:14px;color:rgba(255,255,255,0.6);line-height:1.55;margin-bottom:20px}
+.ai-card-cta{
+  display:inline-flex;align-items:center;gap:6px;
+  background:#fff;color:var(--bg-dark);
+  padding:9px 16px;border-radius:var(--radius-sm);
+  font-size:13px;font-weight:500;letter-spacing:-0.01em;
+  transition:background 0.2s;
+}
+.ai-card-cta:hover{background:var(--bg-soft)}
+
+/* ===== 科室网格 ==== */
+.dept-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.dept-tile{
+  background:#fff;border:1px solid var(--border);
+  border-radius:var(--radius-md);padding:16px 4px 12px;
+  text-align:center;cursor:pointer;
+  transition:all 0.2s var(--ease);
+  opacity:0;animation:fadeSlideUp 0.5s var(--ease) forwards;
+}
+.dept-tile:hover{border-color:var(--border-strong);background:var(--bg-soft)}
+.dept-emoji{font-size:26px;display:block;margin-bottom:6px;line-height:1}
+.dept-name{font-size:12px;color:var(--text-muted);font-weight:500}
+
+/* ===== 免责 ==== */
+.disclaimer{
+  background:var(--warning-soft);border-radius:var(--radius-md);
+  padding:12px 16px;font-size:13px;color:var(--warning);
+  margin:32px 24px;line-height:1.5;display:flex;gap:10px;
+}
+.disclaimer-icon{flex-shrink:0}
+/* ===== 结果卡 ==== */
+.results{padding:0 24px}
+.result-card{
+  background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);
+  margin-bottom:20px;overflow:hidden;
+  animation:fadeSlideUp 0.5s var(--ease) both;
+}
+@keyframes fadeSlideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.result-head{padding:24px 24px 16px;border-bottom:1px solid var(--border)}
+.result-head-row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:10px}
+.disease-name{font-family:"Newsreader",serif;font-size:26px;font-weight:400;letter-spacing:-0.02em;line-height:1.15;color:var(--text)}
+.disease-aliases{font-size:12px;color:var(--text-faint);margin-top:4px}
+.urgency{
+  display:inline-flex;align-items:center;gap:5px;
+  font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:500;
+  letter-spacing:0.08em;text-transform:uppercase;
+  padding:5px 10px;border-radius:var(--radius-full);flex-shrink:0;
+}
+.urgency-dot{width:6px;height:6px;border-radius:50%}
+.u-low{background:var(--success-soft);color:var(--success)}
+.u-low .urgency-dot{background:var(--success)}
+.u-mid{background:var(--warning-soft);color:var(--warning)}
+.u-mid .urgency-dot{background:var(--warning)}
+.u-high{background:var(--danger-soft);color:var(--danger)}
+.u-high .urgency-dot{background:var(--danger);box-shadow:0 0 0 3px rgba(221,34,34,0.2);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(221,34,34,0.2)}50%{box-shadow:0 0 0 6px rgba(221,34,34,0.05)}}
+.symptoms{
+  background:var(--bg-soft);border-radius:var(--radius-sm);
+  padding:10px 14px;font-size:13px;color:var(--text-muted);line-height:1.55;
+}
+.symptoms strong{color:var(--text);font-weight:600;margin-right:4px}
+
+/* ===== 科室块 ==== */
+.dept-block{padding:20px 24px;border-bottom:1px solid var(--border)}
+.dept-block:last-child{border-bottom:0}
+.dept-block-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.dept-block-title{font-family:"Newsreader",serif;font-size:20px;font-weight:400;letter-spacing:-0.015em;color:var(--text)}
+.dept-block-count{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--text-faint);letter-spacing:0.05em}
+
+/* ===== 三档 ==== */
+.tier{margin-bottom:14px}.tier:last-child{margin-bottom:0}
+.tier-label{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:500;
+  letter-spacing:0.1em;text-transform:uppercase;margin-bottom:10px;color:var(--text-faint);
+}
+.tier-label em{font-family:"Newsreader",serif;font-style:italic;font-weight:400;color:var(--text);letter-spacing:0}
+.tier.t1 .tier-label em{color:var(--text)}.tier.t2 .tier-label em{color:var(--text-muted)}.tier.t3 .tier-label em{color:var(--text-faint)}
+
+/* ===== 医院卡 ==== */
+.hospital{
+  display:flex;gap:14px;align-items:flex-start;
+  padding:14px;background:var(--bg-soft);border-radius:var(--radius-md);
+  margin-bottom:6px;cursor:pointer;transition:all 0.2s var(--ease);
+}
+.hospital:last-child{margin-bottom:0}
+.hospital:hover{background:#fff;border:1px solid var(--border-strong);padding:13px}
+.rank-badge{
+  flex-shrink:0;width:40px;height:40px;border-radius:var(--radius-sm);
+  display:flex;align-items:center;justify-content:center;
+  font-family:"Newsreader",serif;font-weight:400;font-size:16px;letter-spacing:-0.01em;
+  background:#fff;color:var(--text);border:1px solid var(--border);
+}
+.tier.t1 .rank-badge{background:var(--text);color:#fff;border-color:transparent}
+.hospital-info{flex:1;min-width:0;padding-top:2px}
+.hospital-name{font-size:14px;font-weight:500;color:var(--text);line-height:1.35;margin-bottom:4px}
+.hospital-meta{font-size:11px;color:var(--text-faint);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.hospital-meta span:not(:last-child)::after{content:"·";margin-left:6px;color:var(--text-faint)}
+.hospital-actions{display:flex;gap:6px;flex-shrink:0;margin-top:2px}
+.hbtn{
+  width:32px;height:32px;border-radius:50%;border:1px solid var(--border);
+  background:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:14px;cursor:pointer;color:var(--text-muted);
+  transition:all 0.2s;
+}
+.hbtn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+/* ===== 空状态 ==== */
+.empty{text-align:center;padding:60px 20px 30px}
+.empty-emoji{font-size:48px;margin-bottom:16px;opacity:.7}
+.empty-title{font-family:"Newsreader",serif;font-size:22px;font-weight:400;letter-spacing:-0.015em;margin-bottom:6px}
+.empty-hint{font-size:13px;color:var(--text-muted);margin-bottom:24px}
+.quick-tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.quick-tag{
+  padding:7px 14px;background:#fff;border:1px solid var(--border);
+  border-radius:var(--radius-full);font-size:12px;color:var(--text-muted);
+  cursor:pointer;transition:all 0.2s;
+}
+.quick-tag:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* ===== 加载 ==== */
+.loading{padding:60px 24px;text-align:center}
+.loading-spinner{
+  width:24px;height:24px;border:2px solid var(--border);
+  border-top-color:var(--accent);border-radius:50%;
+  animation:spin 0.7s linear infinite;margin:0 auto 12px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-faint)}
+
+/* ===== SOS 浮窗 ==== */
+.sos-fab{
+  position:fixed;right:16px;bottom:22px;z-index:99;
+  width:56px;height:56px;border-radius:50%;
+  background:var(--danger);color:#fff;border:0;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:inherit;box-shadow:0 6px 20px rgba(221,34,34,0.35);
+  position:fixed;
+}
+.sos-fab::before{content:"";position:absolute;inset:-4px;border-radius:50%;background:rgba(221,34,34,0.3);animation:sosPulse 2s infinite;z-index:-1}
+@keyframes sosPulse{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.4);opacity:0}}
+.sos-fab-icon{font-size:20px;line-height:1}
+.sos-fab-text{font-size:9px;font-weight:700;line-height:1;margin-top:2px;letter-spacing:0.05em}
+
+/* ===== 弹窗 ==== */
+.sos-modal,.ai-modal{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:2000;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(8px)}
+.sos-modal.show,.ai-modal.show{display:flex;animation:fadeIn 0.2s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.sos-panel{
+  background:#fff;width:100%;max-width:540px;
+  border-radius:20px 20px 0 0;padding:20px 20px 32px;
+  animation:slideUp 0.3s var(--ease);
+}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sos-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 16px}
+.sos-eyebrow{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--danger);margin-bottom:6px;font-weight:500}
+.sos-title{font-family:"Newsreader",serif;font-size:26px;font-weight:400;letter-spacing:-0.02em;line-height:1.15;margin-bottom:4px}
+.sos-sub{font-size:13px;color:var(--text-muted);margin-bottom:18px}
+.sos-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px}
+.sos-btn{
+  background:var(--bg-soft);border:0;border-radius:var(--radius-md);
+  padding:16px 14px;cursor:pointer;text-align:left;
+  transition:all 0.2s;font-family:inherit;
+}
+.sos-btn:hover{background:var(--bg-warmer)}
+.sos-btn.emergency{background:var(--danger);color:#fff;position:relative}
+.sos-btn.emergency:hover{background:#cc1d1d}
+.sos-btn.emergency::after{content:"";position:absolute;top:12px;right:12px;width:6px;height:6px;background:#fff;border-radius:50%;animation:pulse 1.5s infinite}
+.sos-btn-icon{font-size:22px;margin-bottom:8px;line-height:1}
+.sos-btn-title{font-family:"Newsreader",serif;font-size:20px;font-weight:400;letter-spacing:-0.01em;margin-bottom:2px}
+.sos-btn-sub{font-size:11px;opacity:.7;font-family:"JetBrains Mono",monospace;letter-spacing:0.05em}
+.sos-btn.emergency .sos-btn-sub{color:rgba(255,255,255,0.7)}
+.sos-close{width:100%;padding:14px;background:var(--bg-soft);border:0;border-radius:var(--radius-md);font-size:14px;font-weight:500;color:var(--text);cursor:pointer;font-family:inherit;margin-top:6px}
+
+/* AI */
+.ai-modal{align-items:center;padding:20px}
+.ai-panel{background:#fff;width:100%;max-width:500px;border-radius:var(--radius-lg);padding:20px;max-height:80vh;display:flex;flex-direction:column;animation:slideUp 0.3s var(--ease)}
+.ai-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.ai-title{font-family:"Newsreader",serif;font-size:20px;font-weight:400;letter-spacing:-0.015em}
+.ai-close-btn{width:30px;height:30px;border-radius:50%;background:var(--bg-soft);border:0;font-size:16px;cursor:pointer;color:var(--text-muted)}
+.ai-body{flex:1;overflow-y:auto;margin-bottom:14px;min-height:200px;padding:0 4px}
+.ai-msg{margin-bottom:12px;display:flex;gap:8px;animation:fadeSlideUp 0.3s var(--ease)}
+.ai-msg.user{justify-content:flex-end}
+.ai-msg .bubble{max-width:78%;padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.55}
+.ai-msg.bot .bubble{background:var(--bg-soft);color:var(--text);border-bottom-left-radius:4px}
+.ai-msg.user .bubble{background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+.ai-input-row{display:flex;gap:6px}
+.ai-input{flex:1;padding:12px 16px;border:1px solid var(--border);border-radius:var(--radius-full);font-size:14px;outline:0;font-family:inherit;background:var(--bg-soft);transition:border-color 0.2s}
+.ai-input:focus{border-color:var(--accent);background:#fff}
+.ai-send{background:var(--accent);color:#fff;border:0;padding:12px 20px;border-radius:var(--radius-full);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit}
+.ai-send:hover{background:var(--accent-hover)}
+
+.footer{text-align:center;padding:50px 24px 30px;font-size:11px;color:var(--text-faint);line-height:1.8}
+.footer a{color:var(--text-muted);text-decoration:none;border-bottom:1px solid var(--border)}
+.search-section.pinned{padding:10px 24px;background:rgba(255,255,255,0.97);border-bottom:1px solid var(--border);box-shadow:0 1px 3px rgba(0,0,0,0.04)}.search-section.pinned .search-box{padding:2px 2px 2px 14px}
+</style>
+</head>
+<body>
+<section class="hero" id="hero">
+  <div class="hero-eyebrow">Beijing Hospitals Guide</div>
+  <h1 class="hero-title">身体不舒服？<br>先<em>查查</em>挂啥科。</h1>
+  <p class="hero-sub">基于复旦大学医院管理研究所专科声誉排行榜，覆盖北京 38 家三甲医院、790 种疾病，AI 智能导诊，30 秒找到对的科。</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="hero-stat-num serif">790<em>+</em></div><div class="hero-stat-label">疾病 / DISEASES</div></div>
+    <div class="hero-stat"><div class="hero-stat-num serif">38</div><div class="hero-stat-label">医院 / HOSPITALS</div></div>
+    <div class="hero-stat"><div class="hero-stat-num serif">124</div><div class="hero-stat-label">排名 / RANKINGS</div></div>
+  </div>
+</section>
+
+<section class="search-section">
+  <div class="search-box">
+    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" class="search-input" id="searchInput" placeholder="湿疹、骨折、头痛…" autocomplete="off">
+    <span class="search-clear" id="searchClear">×</span>
+    <button class="search-btn" id="searchBtn">查询</button>
+  </div>
+  <div class="suggest" id="suggest"></div>
+</section>
+
+<main class="content">
+  <section class="section">
+    <div class="section-header">
+      <div class="section-eyebrow">AI TRIAGE</div>
+      <h2 class="section-title">不知道挂啥科？</h2>
+      <p class="section-sub">和 AI 聊聊你的症状，它会问几个问题，最后告诉你挂哪个科。</p>
+    </div>
+    <div class="ai-card" onclick="openAI()">
+      <div class="ai-card-label">AI ASSISTANT · BETA</div>
+      <h3 class="ai-card-title">和 AI <em>聊聊</em>你的症状</h3>
+      <p class="ai-card-desc">"我最近老是头晕，站起来会眼前一黑…" —— AI 会问几个问题，最后给出建议。</p>
+      <span class="ai-card-cta">开始对话 →</span>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <div class="section-eyebrow">DEPARTMENTS</div>
+      <h2 class="section-title">常见科室</h2>
+    </div>
+    <div class="dept-grid" id="quickDepts"></div>
+  </section>
+
+  <div class="disclaimer">
+    <span class="disclaimer-icon">⚠️</span>
+    <span>本工具仅展示公开排名数据，不构成医疗建议。身体不适请尽早就医，紧急情况请拨 120。</span>
+  </div>
+
+  <section class="results">
+    <div class="empty" id="emptyState">
+      <div class="empty-emoji">🏥</div>
+      <div class="empty-title">先告诉我哪里不舒服</div>
+      <div class="empty-hint">试试这些常见搜索</div>
+      <div class="quick-tags" id="quickTags"></div>
+    </div>
+    <div id="results"></div>
+  </section>
+
+  <div class="footer">
+    数据来源：复旦大学医院管理研究所《中国医院专科声誉排行榜》<br>
+    2023 年度 · 数据仅供参考 · 不构成医疗建议<br><br>
+    <a href="https://www.fudanmed.com/institute/news2022/index.html" target="_blank">排行榜原文 →</a>
+  </div>
+</main>
+
+<button class="sos-fab" onclick="openSOS()"><span class="sos-fab-icon">🆘</span><span class="sos-fab-text">SOS</span></button>
+
+<div class="sos-modal" id="sosModal" onclick="if(event.target===this)closeSOS()">
+  <div class="sos-panel">
+    <div class="sos-handle"></div>
+    <div class="sos-eyebrow">EMERGENCY · 紧急救助</div>
+    <h2 class="sos-title">生命第一，<br>请立即拨打</h2>
+    <p class="sos-sub">遇到紧急情况，请保持冷静。下方号码均可一键拨号。</p>
+    <div class="sos-grid">
+      <button class="sos-btn emergency" onclick="callPhone('120')"><div class="sos-btn-icon">🚑</div><div class="sos-btn-title">120</div><div class="sos-btn-sub">急救中心</div></button>
+      <button class="sos-btn" onclick="callPhone('110')"><div class="sos-btn-icon">🚓</div><div class="sos-btn-title">110</div><div class="sos-btn-sub">公安报警</div></button>
+      <button class="sos-btn" onclick="callPhone('119')"><div class="sos-btn-icon">🚒</div><div class="sos-btn-title">119</div><div class="sos-btn-sub">火警救援</div></button>
+      <button class="sos-btn" onclick="callPhone('122')"><div class="sos-btn-icon">🚧</div><div class="sos-btn-title">122</div><div class="sos-btn-sub">交通事故</div></button>
+      <button class="sos-btn" onclick="callPhone('12345')"><div class="sos-btn-icon">📞</div><div class="sos-btn-title">12345</div><div class="sos-btn-sub">市民热线</div></button>
+      <button class="sos-btn" onclick="callPhone('12320')"><div class="sos-btn-icon">🏥</div><div class="sos-btn-title">12320</div><div class="sos-btn-sub">健康咨询</div></button>
+    </div>
+    <button class="sos-close" onclick="closeSOS()">取消</button>
+  </div>
+</div>
+
+<div class="ai-modal" id="aiModal" onclick="if(event.target===this)closeAI()">
+  <div class="ai-panel">
+    <div class="ai-head"><div class="ai-title">AI 导诊</div><button class="ai-close-btn" onclick="closeAI()">×</button></div>
+    <div class="ai-body" id="aiBody">
+      <div class="ai-msg bot"><div class="bubble">你好，我是 AI 导诊助手 🤖<br><br>用一句话告诉我哪里不舒服，我会帮你判断该挂哪个科。</div></div>
+    </div>
+    <div class="ai-input-row">
+      <input type="text" class="ai-input" id="aiInput" placeholder="说说你哪里不舒服..." onkeypress="if(event.key==='Enter')sendAI()">
+      <button class="ai-send" onclick="sendAI()">发送</button>
+    </div>
+  </div>
+</div>
+<script>
+// 部署到 GitHub Pages 后，从静态 JSON 加载数据
+const DATA = { hospitals: [], departments: [], diseases: [], loaded: false };
+
+async function loadData() {
+  if (DATA.loaded) return DATA;
+  const [h, d, di] = await Promise.all([
+    fetch('data/hospitals.json').then(r => r.json()),
+    fetch('data/departments.json').then(r => r.json()),
+    fetch('data/diseases.json').then(r => r.json()),
+  ]);
+  DATA.hospitals = h;
+  DATA.departments = d;
+  DATA.diseases = di;
+  DATA.loaded = true;
+  return DATA;
+}
+
+// 客户端实现后端 /api/search 逻辑
+function clientSearch(q) {
+  q = (q || '').trim();
+  if (!q) return { results: [] };
+  const ql = q.toLowerCase();
+  const results = [];
+  for (const dis of DATA.diseases) {
+    const name = (dis.name || '').toLowerCase();
+    const aliases = (dis.aliases || '').toLowerCase();
+    let score = 0;
+    if (name === ql) score = 100;
+    else if (name.includes(ql)) score = 80;
+    else if (aliases.includes(ql)) score = 60;
+    else {
+      // 拆词匹配（中文按字、英文按词）
+      const tokens = ql.split(/\s+/).filter(Boolean);
+      let hit = 0;
+      for (const t of tokens) {
+        if (name.includes(t)) hit++;
+        else if (aliases.includes(t)) hit += 0.5;
+      }
+      if (hit > 0) score = 30 + hit * 10;
+    }
+    if (score === 0) continue;
+
+    const targetDepts = (dis.target_departments || '').split(',').map(s => s.trim()).filter(Boolean);
+    const recommended_departments = targetDepts.map(deptName => {
+      const tier = DATA.departments
+        .filter(dp => dp.name === deptName)
+        .map(dp => {
+          const h = DATA.hospitals.find(x => x.id === dp.hospital_id);
+          if (!h) return null;
+          return { ...h, fudan_rank: dp.fudan_rank };
+        })
+        .filter(Boolean)
+        .sort((a, b) => (a.fudan_rank || 999) - (b.fudan_rank || 999));
+      return {
+        department: deptName,
+        total: tier.length,
+        tier1: tier.filter(h => h.fudan_rank && h.fudan_rank <= 5),
+        tier2: tier.filter(h => h.fudan_rank && h.fudan_rank >= 6 && h.fudan_rank <= 10),
+        tier3: tier.filter(h => h.fudan_rank && h.fudan_rank >= 11),
+      };
+    }).filter(d => d.total > 0);
+
+    if (recommended_departments.length === 0) continue;
+    const urgency_level = dis.urgency_level || 2;
+    const urgency_label = urgency_level <= 2 ? '普通' : urgency_level === 3 ? '较急' : '紧急';
+
+    results.push({
+      disease: dis.name,
+      aliases: (dis.aliases || '').split(/[,,]/).map(s => s.trim()).filter(Boolean),
+      symptoms: dis.symptoms || '',
+      urgency_level, urgency_label,
+      recommended_departments,
+      _score: score,
+    });
+  }
+  results.sort((a, b) => b._score - a._score);
+  return { results: results.slice(0, 30) };
+}
+
+// 客户端实现后端 /api/rankings/<department>
+function clientRankings(dept) {
+  const tier = DATA.departments
+    .filter(dp => dp.name === dept)
+    .map(dp => {
+      const h = DATA.hospitals.find(x => x.id === dp.hospital_id);
+      if (!h) return null;
+      return { ...h, fudan_rank: dp.fudan_rank };
+    })
+    .filter(Boolean)
+    .sort((a, b) => (a.fudan_rank || 999) - (b.fudan_rank || 999));
+  if (tier.length === 0) return { error: 'not found' };
+  return {
+    department: dept,
+    total: tier.length,
+    tier1: tier.filter(h => h.fudan_rank && h.fudan_rank <= 5),
+    tier2: tier.filter(h => h.fudan_rank && h.fudan_rank >= 6 && h.fudan_rank <= 10),
+    tier3: tier.filter(h => h.fudan_rank && h.fudan_rank >= 11),
+  };
+}
+const COMMON_DEPTS = [
+  {name:'内科',emoji:'🫀'},{name:'外科',emoji:'🩺'},{name:'妇产科',emoji:'🤰'},
+  {name:'儿科',emoji:'👶'},{name:'骨科',emoji:'🦴'},{name:'皮肤科',emoji:'🧴'},
+  {name:'眼科',emoji:'👁️'},{name:'口腔科',emoji:'🦷'}
+];
+const QUICK_TAGS = ['湿疹','冠心病','骨折','脑梗','肺癌','抑郁症','高血压','糖尿病','腰椎间盘突出','近视'];
+
+document.addEventListener('DOMContentLoaded', async () => {
+  await loadData();
+  init();
+});
+
+function init() {
+  renderQuickDepts();
+  renderQuickTags();
+  bindEvents();
+  document.querySelectorAll('.section, .disclaimer, .results').forEach((el, i) => {
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(() => { el.style.transition='opacity 0.5s var(--ease), transform 0.5s var(--ease)'; el.style.opacity='1'; el.style.transform='translateY(0)'; }, 80 + i*60);
+  });
+}
+
+function renderQuickDepts() {
+  document.getElementById('quickDepts').innerHTML = COMMON_DEPTS.map((d, i) =>
+    `<div class="dept-tile" style="animation-delay:${i*40}ms" onclick="searchByDept('${d.name}')"><span class="dept-emoji">${d.emoji}</span><div class="dept-name">${d.name}</div></div>`
+  ).join('');
+}
+
+function renderQuickTags() {
+  document.getElementById('quickTags').innerHTML = QUICK_TAGS.map(t => `<span class="quick-tag" onclick="quickSearch('${t}')">${t}</span>`).join('');
+}
+
+function bindEvents() {
+  const input = document.getElementById('searchInput');
+  const clear = document.getElementById('searchClear');
+  const btn = document.getElementById('searchBtn');
+  input.addEventListener('input', () => {
+    clear.classList.toggle('show', !!input.value.trim());
+    fetchSuggest(input.value.trim());
+  });
+  input.addEventListener('keypress', e => { if(e.key==='Enter') doSearch(); });
+  clear.addEventListener('click', () => { input.value=''; clear.classList.remove('show'); document.getElementById('suggest').classList.remove('show'); input.focus(); });
+  btn.addEventListener('click', doSearch);
+  document.addEventListener('click', e => { if(!e.target.closest('.search-section')) document.getElementById('suggest').classList.remove('show'); });
+}
+
+let suggestTimer;
+async function fetchSuggest(q) {
+  clearTimeout(suggestTimer);
+  if(!q) { document.getElementById('suggest').classList.remove('show'); return; }
+  suggestTimer = setTimeout(async () => {
+    try {
+      const d = clientSearch(q);
+      const items = (d.results || []).slice(0, 6);
+      if(items.length === 0) { document.getElementById('suggest').classList.remove('show'); return; }
+      const html = items.map(it => {
+        const re = new RegExp(`(${q})`, 'gi');
+        return `<div class="suggest-item" onclick="quickSearch('${it.disease}')"><span class="suggest-name">${it.disease.replace(re,'<b>$1</b>')}</span><span class="suggest-tag">${it.recommended_departments[0]?.department || ''}</span></div>`;
+      }).join('');
+      const sug = document.getElementById('suggest');
+      sug.innerHTML = html; sug.classList.add('show');
+    } catch(e) { console.log(e); }
+  }, 200);
+}
+
+function quickSearch(q) {
+  document.getElementById('searchInput').value = q;
+  document.getElementById('suggest').classList.remove('show');
+  doSearch();
+  const _ss=document.querySelector('.search-section');window.scrollBy({top: -(_ss?_ss.getBoundingClientRect().height+8:0), behavior:'smooth'});
+}
+
+async function searchByDept(dept) {
+  document.getElementById('searchInput').value = dept;
+  try {
+    const d = clientRankings(dept);
+    if(d.error) { showEmpty(dept); return; }
+    renderDeptRankings(dept, d);
+  } catch(e) { showEmpty(dept); }
+  const _ss=document.querySelector('.search-section');window.scrollBy({top: -(_ss?_ss.getBoundingClientRect().height+8:0), behavior:'smooth'});
+}
+
+function showEmpty(q) {
+  document.getElementById('emptyState').innerHTML = `<div class="empty-emoji">😕</div><div class="empty-title">没找到「${q}」相关数据</div><div class="empty-hint">试试别的关键词或科室</div>`;
+  document.getElementById('emptyState').style.display = 'block';
+  document.getElementById('results').innerHTML = '';
+}
+
+async function doSearch() {
+  const q = document.getElementById('searchInput').value.trim();
+  if(!q) return;
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('suggest').classList.remove('show');
+  const resultsDiv = document.getElementById('results');
+  resultsDiv.innerHTML = '<div class="loading"><div class="loading-spinner"></div><div class="loading-text">Searching…</div></div>';
+  try {
+    const d = clientSearch(q);
+    if(!d.results || d.results.length === 0) {
+      resultsDiv.innerHTML = '<div class="empty" style="display:block"><div class="empty-emoji">😕</div><div class="empty-title">没找到相关结果</div><div class="empty-hint">试试更具体的疾病名</div></div>';
+      return;
+    }
+    renderResults(d.results);
+    // 自动滚到第一条结果，紧贴搜索框下方
+    setTimeout(()=>{
+      const first=document.querySelector('.result-card');
+      if(first){
+        const ss=document.querySelector('.search-section');
+        const off=(ss?ss.getBoundingClientRect().height:0)+8;
+        const top=first.getBoundingClientRect().top+window.scrollY-off;
+        window.scrollTo({top, behavior:'smooth'});
+      }
+    }, 100);
+  } catch(e) {
+    resultsDiv.innerHTML = `<div class="empty" style="display:block"><div class="empty-emoji">⚠️</div><div class="empty-title">连接失败</div><div class="empty-hint">请检查网络</div></div>`;
+  }
+}
+
+function renderResults(results) {
+  const html = results.map(r => {
+    const aliases = r.aliases && r.aliases.length ? `<div class="disease-aliases">别名：${r.aliases.join('、')}</div>` : '';
+    const ul = r.urgency_level<=2?'u-low':r.urgency_level==3?'u-mid':'u-high';
+    return `
+      <div class="result-card" id="firstResult">
+        <div class="result-head">
+          <div class="result-head-row">
+            <div><div class="disease-name serif">${r.disease}</div>${aliases}</div>
+            <span class="urgency ${ul}"><span class="urgency-dot"></span>${r.urgency_label||'普通'}</span>
+          </div>
+          <div class="symptoms"><strong>常见症状</strong>${r.symptoms}</div>
+        </div>
+        ${r.recommended_departments.map(d => renderDeptBlock(d)).join('')}
+      </div>`;
+  }).join('');
+  document.getElementById('results').innerHTML = html;
+}
+
+function renderDeptBlock(d) {
+  const total = d.total || (d.tier1.length + d.tier2.length + d.tier3.length);
+  let html = `<div class="dept-block"><div class="dept-block-head"><div class="dept-block-title serif">${d.department}</div><div class="dept-block-count">${total} HOSPITALS</div></div>`;
+  if(d.tier1 && d.tier1.length) html += renderTier('t1','第一档 · Top 5',d.tier1);
+  if(d.tier2 && d.tier2.length) html += renderTier('t2','第二档 · 6-10',d.tier2);
+  if(d.tier3 && d.tier3.length) html += renderTier('t3','第三档 · 11-20',d.tier3);
+  html += '</div>'; return html;
+}
+
+function renderTier(cls,label,list) {
+  return `<div class="tier ${cls}"><div class="tier-label">${label}<em> · ${list.length}</em></div>${list.map(h=>renderHospital(h,cls)).join('')}</div>`;
+}
+
+function renderHospital(h) {
+  const meta = [];
+  if(h.level) meta.push(h.level);
+  if(h.district) meta.push(h.district);
+  if(h.type) meta.push(h.type);
+  return `
+    <div class="hospital" onclick="openHospitalMap('${h.name}','${h.address||''}')">
+      <div class="rank-badge">${h.fudan_rank||'-'}</div>
+      <div class="hospital-info">
+        <div class="hospital-name">${h.name}</div>
+        <div class="hospital-meta">${meta.map(m=>`<span>${m}</span>`).join('')}</div>
+      </div>
+      <div class="hospital-actions">
+        <button class="hbtn" onclick="event.stopPropagation();callHospital('${h.name}')" title="电话">📞</button>
+        <button class="hbtn" onclick="event.stopPropagation();openHospitalMap('${h.name}','${h.address||''}')" title="地图">🗺️</button>
+      </div>
+    </div>`;
+}
+
+function renderDeptRankings(dept, d) {
+  document.getElementById('emptyState').style.display = 'none';
+  renderResults([{
+    disease: dept, aliases:['北京权威排名'],
+    symptoms: `${dept}领域北京权威医院排名，基于复旦专科声誉榜`,
+    urgency_level:1, urgency_label:'INFO',
+    recommended_departments:[{ department:dept, total:d.total, tier1:d.tier1||[], tier2:d.tier2||[], tier3:d.tier3||[] }]
+  }]);
+}
+
+function openSOS(){document.getElementById('sosModal').classList.add('show');document.querySelector('.sos-fab').style.display='none'}
+function closeSOS(){document.getElementById('sosModal').classList.remove('show');document.querySelector('.sos-fab').style.display='flex'}
+function callPhone(n){if(confirm('确认拨打 '+n+'？'))location.href='tel:'+n}
+function callHospital(n){alert('正在为您查询「'+n+'」的联系电话...\n\n提示：您也可以拨打 114 查询，或使用百度地图/高德地图搜索。')}
+function openHospitalMap(name,addr){
+  const q=encodeURIComponent((addr?addr+' ':'')+name);
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent)) location.href=`https://maps.apple.com/?q=${q}`;
+  else window.open(`https://map.baidu.com/search/${q}`,'_blank');
+}
+
+function openAI(){document.getElementById('aiModal').classList.add('show');document.querySelector('.sos-fab').style.display='none';setTimeout(()=>document.getElementById('aiInput').focus(),200)}
+function closeAI(){document.getElementById('aiModal').classList.remove('show');document.querySelector('.sos-fab').style.display='flex'}
+function addAIMsg(t,w){
+  const body=document.getElementById('aiBody');
+  const div=document.createElement('div');
+  div.className='ai-msg '+w;
+  div.innerHTML=`<div class="bubble">${t.replace(/\n/g,'<br>')}</div>`;
+  body.appendChild(div);body.scrollTop=body.scrollHeight;
+}
+function sendAI(){
+  const i=document.getElementById('aiInput');const t=i.value.trim();if(!t)return;
+  addAIMsg(t,'user');i.value='';setTimeout(()=>addAIMsg(matchAI(t),'bot'),400);
+}
+function matchAI(txt){
+  if(/急|晕倒|抽搐|出血|昏迷|休克|呼吸困难|剧烈胸痛|突发|过敏|中毒/.test(txt)) return '⚠️ 这种情况请立即去急诊或拨打 120：\n• 剧烈胸痛、呼吸困难\n• 突发偏瘫、口齿不清\n• 严重外伤、大出血\n• 意识丧失、抽搐\n• 高烧不退、剧烈腹痛\n• 中毒、过敏性休克';
+  if(/头|晕|脑|失眠|记忆|神经|偏头痛|头疼|头晕|头昏/.test(txt)) return `根据「${txt}」，建议挂：\n\n🧠 神经内科\n   头痛、头晕、失眠、脑血管\n\n伴随呕吐、视物模糊、肢体麻木请立即就医`;
+  if(/胸|心|心慌|心悸|心跳|冠心病|高血压|心绞痛|气短/.test(txt)) return `根据「${txt}」，建议挂：\n\n❤️ 心血管内科\n   胸痛、心慌、高血压、冠心病\n\n⚠️ 剧烈胸痛请立即拨 120`;
+  if(/胃|肚子|腹|消化|反酸|烧心|拉肚子|便秘|腹泻|呕吐|恶心|肝|胆/.test(txt)) return `根据「${txt}」，建议挂：\n\n🍜 消化内科\n   胃痛、腹泻、便秘、恶心呕吐`;
+  if(/咳嗽|咳|喘|呼吸|气喘|肺炎|哮喘|气管|咽|喉|感冒|发烧|发热/.test(txt)) return `根据「${txt}」，建议挂：\n\n🫁 呼吸内科\n   咳嗽、哮喘、肺炎、咽炎`;
+  if(/皮肤|痒|疹|痘|斑|过敏|皮炎|湿疹|荨麻疹|银屑/.test(txt)) return `根据「${txt}」，建议挂：\n\n🧴 皮肤科\n   湿疹、皮炎、荨麻疹、过敏`;
+  if(/腰|椎间盘|颈椎|骨|关节|骨折|扭伤|腰突|腰椎|膝盖|肩周|骨质/.test(txt)) return `根据「${txt}」，建议挂：\n\n🦴 骨科\n   骨折、关节痛、腰椎间盘突出、颈椎病`;
+  if(/眼|视|近视|远视|散光|白内障|青光眼|红眼|看不清|视力/.test(txt)) return `根据「${txt}」，建议挂：\n\n👁️ 眼科\n   近视、白内障、青光眼、视力问题`;
+  if(/牙|齿|蛀牙|智齿|牙疼|牙龈|口腔|嘴|唇|舌/.test(txt)) return `根据「${txt}」，建议挂：\n\n🦷 口腔科\n   牙痛、蛀牙、智齿、口腔溃疡`;
+  if(/女|月经|白带|妇科|怀孕|孕妇|备孕|不孕|卵巢|子宫|宫颈|阴道/.test(txt)) return `根据「${txt}」，建议挂：\n\n🤰 妇产科\n   月经不调、白带异常、孕期检查`;
+  if(/孩|宝宝|小孩|儿童|婴儿|新生儿|小儿|儿科|疫苗/.test(txt)) return `根据「${txt}」，建议挂：\n\n👶 儿科\n   儿童常见病、发烧、咳嗽、疫苗`;
+  if(/耳|鼻|喉|咽|鼻塞|流鼻涕|打鼾|扁桃体|中耳|鼻炎|鼻窦/.test(txt)) return `根据「${txt}」，建议挂：\n\n👂 耳鼻喉科\n   鼻炎、中耳炎、扁桃体炎、鼻窦炎`;
+  if(/尿|肾|尿频|尿急|尿痛|血尿|前列腺|结石|膀胱/.test(txt)) return `根据「${txt}」，建议挂：\n\n💧 泌尿外科\n   尿频尿急、肾结石、前列腺、膀胱问题`;
+  if(/心理|抑郁|焦虑|失眠|精神|情绪|想不开|压力大|心情|烦躁/.test(txt)) return `根据「${txt}」，建议挂：\n\n🧘 心理科 / 精神科\n   抑郁、焦虑、失眠、情绪问题\n\n❤️ 如有伤害自己的念头，请立即拨打：\n24 小时心理援助热线 400-161-9995`;
+  return `我需要更具体的描述：\n\n1️⃣ 哪里不舒服？（头痛/胃痛/皮肤痒）\n2️⃣ 持续多久？（3 天/一周）\n3️⃣ 其他症状？\n\n也可以直接在顶部搜索框输入疾病名称 👆`;
+}
+</script>
+</body>
+</html>
